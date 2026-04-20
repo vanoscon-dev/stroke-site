@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>STROKE — Precision Putters</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ink: #0e0d0b;
+    --cream: #f5f1e8;
+    --gold: #c9a84c;
+    --gold-light: #e8d5a3;
+    --gold-dark: #8a6b28;
+    --green: #1a3a2a;
+    --green-mid: #2e5c40;
+    --white: #fdfcf9;
+    --muted: #6b6354;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--ink);
+    overflow-x: hidden;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.25rem 4rem;
+    background: rgba(14,13,11,0.96);
+    backdrop-filter: blur(8px);
+  }
+  .nav-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2rem;
+    letter-spacing: 0.18em;
+    color: var(--gold);
+  }
+  .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+  .nav-links a {
+    text-decoration: none;
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgba(245,241,232,0.7);
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--gold); }
+  .nav-cta {
+    background: var(--gold);
+    color: var(--ink);
+    padding: 0.55rem 1.4rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: background 0.2s;
+  }
+  .nav-cta:hover { background: var(--gold-light); }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    background: var(--green);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -10%; right: -5%;
+    width: 65%; height: 120%;
+    background: radial-gradient(ellipse at center, rgba(201,168,76,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-grid-lines {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(201,168,76,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(201,168,76,0.04) 1px, transparent 1px);
+    background-size: 60px 60px;
+  }
+  .hero-left {
+    padding: 8rem 4rem 6rem 6rem;
+    position: relative; z-index: 2;
+  }
+  .hero-eyebrow {
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 1.5rem;
+    display: flex; align-items: center; gap: 0.75rem;
+  }
+  .hero-eyebrow::before {
+    content: '';
+    display: block; width: 2rem; height: 1px;
+    background: var(--gold);
+  }
+  .hero-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(5rem, 9vw, 8rem);
+    line-height: 0.92;
+    color: var(--cream);
+    letter-spacing: 0.04em;
+    margin-bottom: 1.5rem;
+  }
+  .hero-title .gold { color: var(--gold); }
+  .hero-subtitle {
+    font-family: 'DM Serif Display', serif;
+    font-style: italic;
+    font-size: 1.25rem;
+    color: rgba(245,241,232,0.55);
+    margin-bottom: 2.5rem;
+    line-height: 1.5;
+  }
+  .hero-actions { display: flex; gap: 1rem; align-items: center; }
+  .btn-primary {
+    background: var(--gold);
+    color: var(--ink);
+    padding: 0.9rem 2.2rem;
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: all 0.2s;
+    display: inline-block;
+  }
+  .btn-primary:hover { background: var(--cream); }
+  .btn-ghost {
+    color: rgba(245,241,232,0.6);
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-decoration: none;
+    border-bottom: 1px solid rgba(245,241,232,0.2);
+    padding-bottom: 2px;
+    transition: all 0.2s;
+  }
+  .btn-ghost:hover { color: var(--cream); border-bottom-color: var(--cream); }
+  .hero-right {
+    position: relative; z-index: 2;
+    padding: 6rem 4rem 6rem 2rem;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .putter-visual {
+    position: relative;
+    width: 100%;
+    max-width: 400px;
+  }
+  .putter-svg { width: 100%; }
+  .hero-stat-bar {
+    position: absolute;
+    bottom: 4rem; left: 6rem; right: 4rem;
+    display: flex; gap: 0;
+    border-top: 1px solid rgba(201,168,76,0.2);
+    padding-top: 1.5rem;
+    z-index: 2;
+  }
+  .hero-stat {
+    flex: 1;
+    padding-right: 2rem;
+    border-right: 1px solid rgba(201,168,76,0.15);
+  }
+  .hero-stat:last-child { border-right: none; padding-left: 2rem; padding-right: 0; }
+  .hero-stat:first-child { padding-left: 0; }
+  .stat-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2.2rem;
+    color: var(--gold);
+    letter-spacing: 0.05em;
+    line-height: 1;
+  }
+  .stat-label {
+    font-size: 0.68rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgba(245,241,232,0.4);
+    margin-top: 0.25rem;
+  }
+
+  /* MARQUEE */
+  .marquee-bar {
+    background: var(--gold);
+    padding: 0.8rem 0;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  .marquee-track {
+    display: inline-flex; gap: 3rem;
+    animation: marquee 18s linear infinite;
+  }
+  .marquee-item {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1rem;
+    letter-spacing: 0.18em;
+    color: var(--ink);
+    display: flex; align-items: center; gap: 1rem;
+  }
+  .marquee-dot { width: 4px; height: 4px; background: var(--green); border-radius: 50%; }
+  @keyframes marquee {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+
+  /* PHILOSOPHY */
+  .section { padding: 7rem 6rem; }
+  .section-label {
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--gold-dark);
+    margin-bottom: 1rem;
+    display: flex; align-items: center; gap: 0.6rem;
+  }
+  .section-label::after {
+    content: '';
+    display: block; flex: 1;
+    height: 1px; background: var(--gold-light);
+    max-width: 3rem;
+  }
+
+  .philosophy { background: var(--white); }
+  .philosophy-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6rem;
+    align-items: center;
+  }
+  .philosophy-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(2.2rem, 3.5vw, 3.2rem);
+    line-height: 1.15;
+    color: var(--green);
+    margin-bottom: 1.5rem;
+  }
+  .philosophy-body {
+    font-size: 1.05rem;
+    line-height: 1.8;
+    color: var(--muted);
+    margin-bottom: 2rem;
+  }
+  .philosophy-metrics {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    margin-top: 2.5rem;
+  }
+  .metric-card {
+    background: var(--cream);
+    padding: 1.25rem 1.5rem;
+    border-left: 3px solid var(--gold);
+  }
+  .metric-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2.5rem;
+    color: var(--green);
+    letter-spacing: 0.04em;
+    line-height: 1;
+  }
+  .metric-desc {
+    font-size: 0.78rem;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+    margin-top: 0.3rem;
+  }
+  .green-card {
+    background: var(--green);
+    padding: 3.5rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .green-card::before {
+    content: 'STROKE';
+    position: absolute;
+    bottom: -1.5rem; right: -1rem;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 9rem;
+    color: rgba(201,168,76,0.07);
+    letter-spacing: 0.05em;
+    pointer-events: none;
+  }
+  .green-card-title {
+    font-family: 'DM Serif Display', serif;
+    font-style: italic;
+    font-size: 1.4rem;
+    color: var(--cream);
+    margin-bottom: 2rem;
+    line-height: 1.4;
+  }
+  .feature-list { list-style: none; }
+  .feature-list li {
+    font-size: 0.85rem;
+    color: rgba(245,241,232,0.65);
+    padding: 0.8rem 0;
+    border-bottom: 1px solid rgba(201,168,76,0.12);
+    display: flex; align-items: center; gap: 0.75rem;
+    letter-spacing: 0.04em;
+  }
+  .feature-list li::before {
+    content: '';
+    display: block; width: 6px; height: 6px;
+    background: var(--gold);
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  /* PRODUCTS */
+  .products { background: var(--cream); }
+  .products-header {
+    display: flex; justify-content: space-between; align-items: flex-end;
+    margin-bottom: 4rem;
+  }
+  .products-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(3rem, 5vw, 4.5rem);
+    color: var(--ink);
+    letter-spacing: 0.06em;
+    line-height: 0.95;
+  }
+  .products-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+  }
+  .product-card {
+    background: var(--white);
+    padding: 2.5rem 2rem;
+    position: relative;
+    transition: background 0.3s;
+    cursor: pointer;
+  }
+  .product-card:hover { background: var(--green); }
+  .product-card:hover .product-name,
+  .product-card:hover .product-model { color: var(--cream); }
+  .product-card:hover .product-desc { color: rgba(245,241,232,0.5); }
+  .product-card:hover .product-price { color: var(--gold); }
+  .product-badge {
+    position: absolute; top: 1.5rem; right: 1.5rem;
+    background: var(--gold);
+    color: var(--ink);
+    font-size: 0.62rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    padding: 0.3rem 0.7rem;
+  }
+  .product-visual {
+    height: 180px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1.5rem;
+  }
+  .product-model {
+    font-size: 0.68rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold-dark);
+    margin-bottom: 0.4rem;
+    transition: color 0.3s;
+  }
+  .product-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.8rem;
+    letter-spacing: 0.08em;
+    color: var(--ink);
+    margin-bottom: 0.75rem;
+    transition: color 0.3s;
+  }
+  .product-desc {
+    font-size: 0.83rem;
+    line-height: 1.6;
+    color: var(--muted);
+    margin-bottom: 1.5rem;
+    transition: color 0.3s;
+  }
+  .product-price {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.5rem;
+    letter-spacing: 0.06em;
+    color: var(--green);
+    transition: color 0.3s;
+  }
+
+  /* PROCESS */
+  .process { background: var(--green); }
+  .process-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(3rem, 5vw, 4.5rem);
+    letter-spacing: 0.06em;
+    color: var(--cream);
+    margin-bottom: 4rem;
+    line-height: 0.95;
+  }
+  .process-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+  }
+  .process-step {
+    padding: 2.5rem 2rem;
+    border-right: 1px solid rgba(201,168,76,0.15);
+    position: relative;
+  }
+  .process-step:last-child { border-right: none; }
+  .step-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 4rem;
+    color: rgba(201,168,76,0.15);
+    line-height: 1;
+    margin-bottom: 0.5rem;
+  }
+  .step-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.2rem;
+    color: var(--cream);
+    margin-bottom: 0.75rem;
+  }
+  .step-desc {
+    font-size: 0.83rem;
+    line-height: 1.7;
+    color: rgba(245,241,232,0.45);
+  }
+
+  /* TESTIMONIALS */
+  .testimonials { background: var(--cream); }
+  .testimonials-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+    margin-top: 3rem;
+  }
+  .quote-card {
+    background: var(--white);
+    padding: 2rem;
+    position: relative;
+  }
+  .quote-mark {
+    font-family: 'DM Serif Display', serif;
+    font-size: 4rem;
+    color: var(--gold-light);
+    line-height: 0.6;
+    margin-bottom: 1rem;
+    display: block;
+  }
+  .quote-text {
+    font-family: 'DM Serif Display', serif;
+    font-style: italic;
+    font-size: 1rem;
+    line-height: 1.65;
+    color: var(--green);
+    margin-bottom: 1.5rem;
+  }
+  .quote-author {
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .quote-stars {
+    color: var(--gold);
+    font-size: 0.85rem;
+    margin-bottom: 1rem;
+    letter-spacing: 2px;
+  }
+
+  /* CTA */
+  .final-cta {
+    background: var(--ink);
+    padding: 8rem 6rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .final-cta::before {
+    content: 'STROKE';
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22vw;
+    color: rgba(201,168,76,0.04);
+    letter-spacing: 0.1em;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .cta-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(3rem, 5vw, 5rem);
+    letter-spacing: 0.06em;
+    color: var(--cream);
+    line-height: 1;
+    margin-bottom: 1rem;
+    position: relative; z-index: 1;
+  }
+  .cta-sub {
+    font-family: 'DM Serif Display', serif;
+    font-style: italic;
+    font-size: 1.2rem;
+    color: rgba(245,241,232,0.45);
+    margin-bottom: 3rem;
+    position: relative; z-index: 1;
+  }
+  .cta-actions {
+    display: flex; gap: 1rem; justify-content: center;
+    position: relative; z-index: 1;
+  }
+  .btn-cream {
+    background: var(--cream);
+    color: var(--ink);
+    padding: 1rem 2.5rem;
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: background 0.2s;
+    display: inline-block;
+  }
+  .btn-cream:hover { background: var(--gold-light); }
+  .btn-outline-cream {
+    border: 1px solid rgba(245,241,232,0.2);
+    color: rgba(245,241,232,0.55);
+    padding: 1rem 2.5rem;
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: all 0.2s;
+    display: inline-block;
+  }
+  .btn-outline-cream:hover { border-color: var(--cream); color: var(--cream); }
+
+  /* FOOTER */
+  footer {
+    background: var(--ink);
+    border-top: 1px solid rgba(201,168,76,0.12);
+    padding: 3rem 6rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .footer-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.5rem;
+    letter-spacing: 0.18em;
+    color: var(--gold);
+  }
+  .footer-links {
+    display: flex; gap: 2rem; list-style: none;
+  }
+  .footer-links a {
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(245,241,232,0.35);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  .footer-links a:hover { color: var(--gold); }
+  .footer-copy {
+    font-size: 0.7rem;
+    color: rgba(245,241,232,0.2);
+    letter-spacing: 0.06em;
+  }
+
+  @media (max-width: 900px) {
+    nav { padding: 1rem 1.5rem; }
+    .nav-links { display: none; }
+    .hero { grid-template-columns: 1fr; }
+    .hero-left { padding: 8rem 2rem 4rem; }
+    .hero-right { display: none; }
+    .hero-stat-bar { left: 2rem; right: 2rem; }
+    .section { padding: 4rem 1.5rem; }
+    .philosophy-grid,
+    .products-grid,
+    .testimonials-grid { grid-template-columns: 1fr; }
+    .process-grid { grid-template-columns: 1fr 1fr; }
+    .products-header { flex-direction: column; gap: 1rem; align-items: flex-start; }
+    .final-cta { padding: 5rem 1.5rem; }
+    footer { flex-direction: column; gap: 1.5rem; text-align: center; padding: 2rem 1.5rem; }
+    .footer-links { flex-wrap: wrap; justify-content: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">STROKE</div>
+  <ul class="nav-links">
+    <li><a href="#products">Putters</a></li>
+    <li><a href="#philosophy">Craft</a></li>
+    <li><a href="#process">Process</a></li>
+    <li><a href="#testimonials">Stories</a></li>
+  </ul>
+  <a href="#products" class="nav-cta">Shop Now</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-grid-lines"></div>
+  <div class="hero-left">
+    <div class="hero-eyebrow">Precision Golf Equipment</div>
+    <h1 class="hero-title">
+      MASTER<br>
+      YOUR<br>
+      <span class="gold">STROKE.</span>
+    </h1>
+    <p class="hero-subtitle">Handcrafted putters engineered for the<br>player who refuses to miss.</p>
+    <div class="hero-actions">
+      <a href="#products" class="btn-primary">Explore Putters</a>
+      <a href="#philosophy" class="btn-ghost">Our Craft</a>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="putter-visual">
+      <svg class="putter-svg" viewBox="0 0 380 500" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- Grip -->
+        <rect x="170" y="20" width="40" height="160" rx="8" fill="#1a3a2a" stroke="#c9a84c" stroke-width="1"/>
+        <rect x="174" y="24" width="32" height="152" rx="6" fill="#2e5c40" opacity="0.5"/>
+        <!-- Shaft -->
+        <rect x="182" y="178" width="16" height="180" fill="#888" />
+        <rect x="184" y="178" width="4" height="180" fill="#bbb" opacity="0.4"/>
+        <!-- Head connection -->
+        <rect x="172" y="350" width="36" height="20" rx="2" fill="#aaa"/>
+        <!-- Putter Head -->
+        <rect x="80" y="368" width="220" height="50" rx="4" fill="#c0c0c0"/>
+        <rect x="80" y="368" width="220" height="10" rx="4" fill="#d8d8d8"/>
+        <rect x="85" y="378" width="210" height="36" rx="0" fill="#b0b0b0"/>
+        <!-- Face detail lines -->
+        <line x1="100" y1="382" x2="280" y2="382" stroke="#888" stroke-width="0.5" opacity="0.6"/>
+        <line x1="100" y1="387" x2="280" y2="387" stroke="#888" stroke-width="0.5" opacity="0.6"/>
+        <line x1="100" y1="392" x2="280" y2="392" stroke="#888" stroke-width="0.5" opacity="0.6"/>
+        <line x1="100" y1="397" x2="280" y2="397" stroke="#888" stroke-width="0.5" opacity="0.6"/>
+        <!-- Gold accent stripe -->
+        <rect x="80" y="410" width="220" height="4" fill="#c9a84c"/>
+        <!-- Sole -->
+        <rect x="82" y="414" width="216" height="4" rx="2" fill="#a0a0a0"/>
+        <!-- Brand mark on head -->
+        <text x="190" y="400" text-anchor="middle" font-family="'Bebas Neue', sans-serif" font-size="16" fill="#1a3a2a" letter-spacing="6" opacity="0.7">STROKE</text>
+        <!-- Subtle shadow -->
+        <ellipse cx="190" cy="430" rx="120" ry="10" fill="#c9a84c" opacity="0.06"/>
+        <!-- Alignment line on grip top -->
+        <line x1="190" y1="22" x2="190" y2="40" stroke="#c9a84c" stroke-width="1.5" opacity="0.5"/>
+      </svg>
+    </div>
+  </div>
+  <div class="hero-stat-bar">
+    <div class="hero-stat">
+      <div class="stat-num">304</div>
+      <div class="stat-label">Stainless Steel</div>
+    </div>
+    <div class="hero-stat">
+      <div class="stat-num">0.5°</div>
+      <div class="stat-label">Loft Tolerance</div>
+    </div>
+    <div class="hero-stat">
+      <div class="stat-num">100%</div>
+      <div class="stat-label">Hand Finished</div>
+    </div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-bar">
+  <div class="marquee-track">
+    <span class="marquee-item">Precision Milled <span class="marquee-dot"></span></span>
+    <span class="marquee-item">Tour Proven <span class="marquee-dot"></span></span>
+    <span class="marquee-item">Hand Finished <span class="marquee-dot"></span></span>
+    <span class="marquee-item">Made to Order <span class="marquee-dot"></span></span>
+    <span class="marquee-item">Pure Feel <span class="marquee-dot"></span></span>
+    <span class="marquee-item">Precision Milled <span class="marquee-dot"></span></span>
+    <span class="marquee-item">Tour Proven <span class="marquee-dot"></span></span>
+    <span class="marquee-item">Hand Finished <span class="marquee-dot"></span></span>
+    <span class="marquee-item">Made to Order <span class="marquee-dot"></span></span>
+    <span class="marquee-item">Pure Feel <span class="marquee-dot"></span></span>
+  </div>
+</div>
+
+<!-- PHILOSOPHY -->
+<section class="section philosophy" id="philosophy">
+  <div class="philosophy-grid">
+    <div>
+      <div class="section-label">Our Philosophy</div>
+      <h2 class="philosophy-title">The putt is where matches are won. We build for that moment.</h2>
+      <p class="philosophy-body">Every STROKE putter begins as a solid billet of 304 stainless steel. Our CNC milling process achieves tolerances other manufacturers consider impossible, delivering face consistency that translates directly into a repeatable roll and true distance control.</p>
+      <p class="philosophy-body">We obsess over the details so you can focus on the line.</p>
+      <div class="philosophy-metrics">
+        <div class="metric-card">
+          <div class="metric-num">±0.5°</div>
+          <div class="metric-desc">Loft & lie precision</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-num">42hrs</div>
+          <div class="metric-desc">Per putter build time</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-num">3</div>
+          <div class="metric-desc">Hand-polish stages</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-num">1:1</div>
+          <div class="metric-desc">Custom fitting included</div>
+        </div>
+      </div>
+    </div>
+    <div class="green-card">
+      <p class="green-card-title">"We don't make putters for everyone — we make them for players who understand why precision matters."</p>
+      <ul class="feature-list">
+        <li>Solid 304 stainless steel construction</li>
+        <li>CNC precision milled face insert</li>
+        <li>Custom length, loft and lie fitting</li>
+        <li>Super Stroke or leather grip options</li>
+        <li>Proprietary face texture for true roll</li>
+        <li>Lifetime structural warranty</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- PRODUCTS -->
+<section class="section products" id="products">
+  <div class="products-header">
+    <div>
+      <div class="section-label">The Collection</div>
+      <h2 class="products-title">SELECT<br>YOUR<br>WEAPON.</h2>
+    </div>
+    <a href="#" class="btn-primary">View All Models</a>
+  </div>
+  <div class="products-grid">
+
+    <div class="product-card">
+      <div class="product-badge">Best Seller</div>
+      <div class="product-visual">
+        <svg viewBox="0 0 200 160" width="180" xmlns="http://www.w3.org/2000/svg">
+          <rect x="94" y="10" width="12" height="90" fill="#888"/>
+          <rect x="80" y="98" width="40" height="42" rx="3" fill="#b8b8b8"/>
+          <rect x="80" y="98" width="40" height="8" fill="#d0d0d0"/>
+          <rect x="83" y="130" width="34" height="6" fill="#999"/>
+          <rect x="80" y="134" width="40" height="3" fill="#c9a84c"/>
+          <text x="100" y="123" text-anchor="middle" font-family="sans-serif" font-size="6" fill="#1a3a2a" letter-spacing="2">STROKE</text>
+        </svg>
+      </div>
+      <div class="product-model">Model S-01</div>
+      <div class="product-name">THE BLADE</div>
+      <p class="product-desc">Classic blade profile for the traditional feel player. Milled from 304 SS with face milling for consistent roll at every speed.</p>
+      <div class="product-price">$389</div>
+    </div>
+
+    <div class="product-card">
+      <div class="product-visual">
+        <svg viewBox="0 0 200 160" width="180" xmlns="http://www.w3.org/2000/svg">
+          <rect x="94" y="10" width="12" height="90" fill="#888"/>
+          <rect x="60" y="98" width="80" height="42" rx="3" fill="#b8b8b8"/>
+          <rect x="60" y="98" width="80" height="8" fill="#d0d0d0"/>
+          <rect x="60" y="128" width="80" height="8" rx="2" fill="#888"/>
+          <rect x="60" y="134" width="80" height="3" fill="#c9a84c"/>
+          <rect x="70" y="106" width="60" height="20" rx="2" fill="#c0c0c0"/>
+          <text x="100" y="120" text-anchor="middle" font-family="sans-serif" font-size="6" fill="#1a3a2a" letter-spacing="2">STROKE</text>
+        </svg>
+      </div>
+      <div class="product-model">Model S-02</div>
+      <div class="product-name">THE MALLET</div>
+      <p class="product-desc">High-MOI mallet head with deep flange weighting for forgiveness and a stable arc stroke. The choice of our tour staff.</p>
+      <div class="product-price">$449</div>
+    </div>
+
+    <div class="product-card">
+      <div class="product-badge">New</div>
+      <div class="product-visual">
+        <svg viewBox="0 0 200 160" width="180" xmlns="http://www.w3.org/2000/svg">
+          <rect x="94" y="10" width="12" height="90" fill="#888"/>
+          <path d="M80 98 L120 98 L130 140 L70 140 Z" fill="#b8b8b8"/>
+          <path d="M80 98 L120 98 L122 106 L78 106 Z" fill="#d0d0d0"/>
+          <rect x="70" y="134" width="60" height="4" fill="#c9a84c"/>
+          <text x="100" y="123" text-anchor="middle" font-family="sans-serif" font-size="6" fill="#1a3a2a" letter-spacing="2">STROKE</text>
+        </svg>
+      </div>
+      <div class="product-model">Model S-03</div>
+      <div class="product-name">THE WEDGE</div>
+      <p class="product-desc">A modern wedge-body design with progressive sole weighting. Built for the straight-back, straight-through stroke.</p>
+      <div class="product-price">$419</div>
+    </div>
+
+  </div>
+</section>
+
+<!-- PROCESS -->
+<section class="section process" id="process">
+  <div class="section-label" style="color: rgba(201,168,76,0.6);">How It's Made</div>
+  <h2 class="process-title">FROM BILLET<br>TO GREEN.</h2>
+  <div class="process-grid">
+    <div class="process-step">
+      <div class="step-num">01</div>
+      <div class="step-title">Billet Selection</div>
+      <p class="step-desc">We source only 304-grade stainless steel billets, inspected for grain consistency before a single cut is made.</p>
+    </div>
+    <div class="process-step">
+      <div class="step-num">02</div>
+      <div class="step-title">CNC Precision Milling</div>
+      <p class="step-desc">A 5-axis CNC mill carves the putter to tolerances of ±0.001". Every angle, weight, and radius is dialed to spec.</p>
+    </div>
+    <div class="process-step">
+      <div class="step-num">03</div>
+      <div class="step-title">Hand Finishing</div>
+      <p class="step-desc">Three stages of hand-polishing remove all machine marks. The result: a surface so true, you can see your line.</p>
+    </div>
+    <div class="process-step">
+      <div class="step-num">04</div>
+      <div class="step-title">Fit & Build</div>
+      <p class="step-desc">Your custom shaft length, grip choice, and loft/lie settings are applied before final inspection and shipping.</p>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="section testimonials" id="testimonials">
+  <div class="section-label">Player Stories</div>
+  <h2 class="products-title" style="font-size: clamp(2.5rem, 4vw, 3.5rem); color: var(--ink);">TRUSTED ON<br>EVERY GREEN.</h2>
+  <div class="testimonials-grid">
+    <div class="quote-card">
+      <div class="quote-stars">★★★★★</div>
+      <span class="quote-mark">"</span>
+      <p class="quote-text">I dropped 4 putts per round in the first month. The face feel is unlike anything I've used from the big brands.</p>
+      <div class="quote-author">Marcus T. — 4 Handicap, Chicago</div>
+    </div>
+    <div class="quote-card">
+      <div class="quote-stars">★★★★★</div>
+      <span class="quote-mark">"</span>
+      <p class="quote-text">The custom fitting process alone was worth the price. They spent an hour with me on the greens before touching the mill.</p>
+      <div class="quote-author">Sarah J. — Club Champion, Scottsdale</div>
+    </div>
+    <div class="quote-card">
+      <div class="quote-stars">★★★★★</div>
+      <span class="quote-mark">"</span>
+      <p class="quote-text">When you pick it up, you just know. The weight is perfect, the sound is perfect. My confidence on the green is at an all-time high.</p>
+      <div class="quote-author">David R. — Scratch Amateur, Austin</div>
+    </div>
+  </div>
+</section>
+
+<!-- FINAL CTA -->
+<section class="final-cta">
+  <h2 class="cta-title">READY TO<br>SINK MORE PUTTS?</h2>
+  <p class="cta-sub">Book a custom fitting or shop the collection.</p>
+  <div class="cta-actions">
+    <a href="#products" class="btn-cream">Shop Putters</a>
+    <a href="#" class="btn-outline-cream">Book a Fitting</a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">STROKE</div>
+  <ul class="footer-links">
+    <li><a href="#">Shop</a></li>
+    <li><a href="#">Custom Fitting</a></li>
+    <li><a href="#">Our Craft</a></li>
+    <li><a href="#">Contact</a></li>
+    <li><a href="#">Instagram</a></li>
+  </ul>
+  <div class="footer-copy">© 2026 STROKE Golf. All rights reserved.</div>
+</footer>
+
+</body>
+</html>
